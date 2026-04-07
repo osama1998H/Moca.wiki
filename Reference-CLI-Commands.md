@@ -1,0 +1,132 @@
+# CLI Commands Reference
+
+> All 24 command groups, global flags, and context resolution.
+
+## Global Flags
+
+| Flag | Description |
+|------|-------------|
+| `--site` | Target site name |
+| `--format` | Output format: `text`, `json`, `table` |
+| `--verbose` | Verbose output |
+| `--quiet` | Suppress non-essential output |
+
+## Context Resolution
+
+The CLI automatically detects context:
+1. `--site` flag (highest priority)
+2. `MOCA_SITE` environment variable
+3. `.moca/current_site` file
+4. Single-site projects auto-select
+
+## Command Groups
+
+### Project & Site Management
+
+| Command | Description |
+|---------|-------------|
+| `moca init <name>` | Initialize a new Moca project |
+| `moca site create <name>` | Create a new site (schema + seed) |
+| `moca site drop <name>` | Drop a site and its schema |
+| `moca site list` | List all sites |
+| `moca site use <name>` | Set default site |
+| `moca site info` | Show site details |
+
+### App Management
+
+| Command | Description |
+|---------|-------------|
+| `moca app new <name>` | Scaffold a new app |
+| `moca app install <name>` | Install app on site |
+| `moca app remove <name>` | Remove app |
+| `moca app list` | List installed apps |
+| `moca app update <name>` | Update app |
+| `moca app get <url>` | Download app from git |
+
+### Development
+
+| Command | Description |
+|---------|-------------|
+| `moca serve` | Start dev server (API + worker + scheduler) |
+| `moca desk install` | Install desk npm dependencies |
+| `moca desk dev` | Start Vite dev server with HMR |
+| `moca desk update` | Update @osama1998h/desk package |
+| `moca build desk` | Production build of desk |
+
+### Database
+
+| Command | Description |
+|---------|-------------|
+| `moca db migrate` | Run pending migrations |
+| `moca db rollback` | Rollback last migration |
+| `moca db console` | Open psql console |
+| `moca db seed` | Seed fixtures |
+| `moca db diff` | Show pending schema changes |
+
+### User Management
+
+| Command | Description |
+|---------|-------------|
+| `moca user add <email>` | Create user |
+| `moca user set-password <email>` | Set user password |
+| `moca user add-role <email> <role>` | Assign role to user |
+| `moca user list` | List users |
+
+### Configuration
+
+| Command | Description |
+|---------|-------------|
+| `moca config get <key>` | Read config value |
+| `moca config set <key> <value>` | Write config value |
+| `moca config list` | List all config keys |
+| `moca config validate` | Validate configuration |
+
+### Backup
+
+| Command | Description |
+|---------|-------------|
+| `moca backup create` | Create site backup |
+| `moca backup restore <file>` | Restore from backup |
+| `moca backup list` | List backups |
+
+### Queue & Events
+
+| Command | Description |
+|---------|-------------|
+| `moca queue status` | Queue health |
+| `moca queue list` | List pending jobs |
+| `moca queue retry` | Retry failed jobs |
+| `moca queue purge` | Clear queue |
+| `moca events tail` | Stream events |
+| `moca events replay` | Replay events |
+
+### Search
+
+| Command | Description |
+|---------|-------------|
+| `moca search rebuild` | Full index rebuild |
+| `moca search status` | Index sync status |
+| `moca search query <term>` | Test search query |
+
+### Monitoring
+
+| Command | Description |
+|---------|-------------|
+| `moca monitor live` | Live system dashboard |
+| `moca monitor metrics` | Export Prometheus metrics |
+| `moca doctor` | Run diagnostic checks |
+| `moca log tail` | Stream application logs |
+
+### Infrastructure Generation
+
+| Command | Description |
+|---------|-------------|
+| `moca generate caddy` | Generate Caddy reverse proxy config |
+| `moca generate nginx` | Generate NGINX config |
+| `moca generate systemd` | Generate systemd service files |
+| `moca generate docker` | Generate Dockerfile and docker-compose |
+
+## Related
+
+- [Configuration Reference](Reference-Configuration)
+- [Quick Start Guide](Guide-Getting-Started)

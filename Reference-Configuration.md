@@ -1,0 +1,71 @@
+# Configuration Reference
+
+> Full `moca.yaml` reference with every top-level key, defaults, and environment variables.
+
+## Complete moca.yaml Structure
+
+```yaml
+# Project metadata
+project:
+  name: my-project
+  version: 1.0.0
+
+# PostgreSQL connection
+database:
+  host: localhost          # ${DB_HOST:-localhost}
+  port: 5432               # ${DB_PORT:-5432}
+  user: moca               # ${DB_USER:-moca}
+  password: ""             # ${DB_PASSWORD}
+  name: moca_dev           # ${DB_NAME:-moca_dev}
+  pool_size: 20            # Max connections per tenant pool
+  ssl_mode: disable        # disable, require, verify-ca, verify-full
+
+# Redis connection
+redis:
+  host: localhost          # ${REDIS_HOST:-localhost}
+  port: 6379               # ${REDIS_PORT:-6379}
+  password: ""             # ${REDIS_PASSWORD}
+
+# Meilisearch connection
+meilisearch:
+  host: localhost          # ${MEILI_HOST:-localhost}
+  port: 7700               # ${MEILI_PORT:-7700}
+  api_key: ""              # ${MEILI_API_KEY}
+
+# Kafka connection (optional)
+kafka:
+  brokers: []              # ["localhost:9092"]
+  enabled: false
+
+# S3/MinIO storage (optional)
+storage:
+  endpoint: ""             # MinIO/S3 endpoint
+  access_key: ""
+  secret_key: ""
+  bucket: ""
+  region: ""
+
+# Development settings
+development:
+  desk_port: 3000          # Vite dev server port
+  api_port: 8000           # API server port
+  hot_reload: true         # Enable file watching
+
+# Deployment settings
+deployment:
+  environment: development # development, staging, production
+  workers: 2               # Number of worker processes
+```
+
+## Environment Variable Expansion
+
+All string values support `${VAR}` and `${VAR:-default}` syntax.
+
+## Per-Site Overrides
+
+Site-specific configuration in `sites/{site}/site_config.yaml` is merged on top of project config.
+
+## Related
+
+- [Configuration Guide](Guide-Configuration)
+- [CLI Commands](Reference-CLI-Commands)

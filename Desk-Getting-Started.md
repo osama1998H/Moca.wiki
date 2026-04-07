@@ -170,5 +170,5 @@ This creates a symlink so changes to the framework desk are immediately reflecte
 
 ## Next Steps
 
-- [Creating Desk Extensions for Your Moca App](creating-desk-extensions.md) -- add custom field types, pages, sidebar items, and widgets
-- [Customizing Your Project's Desk Theme](customizing-desk-theme.md) -- theme, branding, and project-level overrides
+- [Creating Desk Extensions](Desk-Extensions) -- add custom field types, pages, sidebar items, and widgets
+- [Customizing Your Desk Theme](Desk-Theme-Customization) -- theme, branding, and project-level overrides
