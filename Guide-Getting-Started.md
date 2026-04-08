@@ -22,7 +22,7 @@ moca init my-project
 cd my-project
 ```
 
-This creates the project structure with `moca.yaml`, `apps/core/`, `desk/`, and `sites/`.
+This creates the project structure with `moca.yaml`, `apps/`, `desk/`, and `sites/`. The builtin core package lives in the framework at `pkg/builtin/core`; it is not copied into the project tree.
 
 ## 3. Configure Database
 

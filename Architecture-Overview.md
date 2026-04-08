@@ -81,7 +81,7 @@ internal/               # Private implementation
   process/              # Goroutine supervisor
   serve/                # HTTP server composition
   scaffold/             # Project scaffolding templates
-apps/core/              # Core framework doctypes (User, Role, DocType, etc.)
+pkg/builtin/core/       # Builtin framework core doctypes (User, Role, DocType, etc.)
 desk/                   # React 19 frontend (TypeScript, Vite, TailwindCSS)
 ```
 

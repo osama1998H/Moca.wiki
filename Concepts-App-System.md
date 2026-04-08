@@ -1,6 +1,6 @@
 # App System
 
-> AppManifest, Go workspace composition, app installation, and the core app.
+> AppManifest, Go workspace composition, app installation, and the builtin core package.
 
 Moca apps are modular Go packages that contribute DocTypes, hooks, CLI commands, and Desk extensions to the framework.
 
@@ -33,12 +33,11 @@ go 1.26
 
 use (
     .
-    ./apps/core
     ./apps/crm
 )
 ```
 
-This allows apps to import framework packages and each other while maintaining independent Go modules.
+This allows installable apps to import framework packages and each other while maintaining independent Go modules. Builtin framework apps such as `pkg/builtin/core` stay inside the root module.
 
 ## manifest.yaml
 
@@ -65,7 +64,7 @@ moca app remove crm           # Remove app
 
 ## Core App
 
-The `apps/core` app ships with the framework and provides 8 foundational DocTypes:
+The builtin `pkg/builtin/core` package ships with the framework and provides 8 foundational DocTypes:
 
 | DocType | Purpose |
 |---------|---------|

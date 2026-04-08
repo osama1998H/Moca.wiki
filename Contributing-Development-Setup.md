@@ -66,7 +66,6 @@ go 1.26
 
 use (
     .
-    ./apps/core
 )
 ```
 
