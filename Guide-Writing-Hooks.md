@@ -1,10 +1,10 @@
 # Writing Hooks
 
-> Register hooks in `hooks.go`, priority ordering, dependency declarations, and event types.
+> Register hooks in `Initialize(cr, hr)`, priority ordering, dependency declarations, and document event constants.
 
 ## Overview
 
-Hooks let apps react to document events, add scheduled jobs, and inject API middleware. They are registered in your app's `hooks.go` file.
+Hooks let apps react to document events and register controller-aware behaviour during app initialization. In current Moca builds, hooks are registered from an app's `Initialize(cr, hr)` function, which is exposed through `apps.MustRegisterInit(...)` in `hooks.go`.
 
 ## Document Event Hooks
 
@@ -12,60 +12,71 @@ Hooks let apps react to document events, add scheduled jobs, and inject API midd
 package myapp
 
 import (
-    "github.com/osama1998H/moca/pkg/hooks"
+    "github.com/osama1998H/moca/pkg/apps"
     "github.com/osama1998H/moca/pkg/document"
+    "github.com/osama1998H/moca/pkg/hooks"
 )
 
 func init() {
-    // Run before every Sales Order save
-    hooks.Register(hooks.Hook{
-        Event:    "BeforeSave",
-        DocType:  "Sales Order",
+    apps.MustRegisterInit("myapp", Initialize)
+}
+
+func Initialize(cr *document.ControllerRegistry, hr *hooks.HookRegistry) {
+    _ = cr
+
+    hr.Register("Sales Order", document.EventBeforeSave, hooks.PrioritizedHandler{
+        AppName:  "myapp",
         Handler:  calculateTotal,
         Priority: 10,
     })
 
-    // Run after insert
-    hooks.Register(hooks.Hook{
-        Event:   "AfterInsert",
-        DocType: "Sales Order",
-        Handler: sendNotification,
+    hr.Register("Sales Order", document.EventAfterInsert, hooks.PrioritizedHandler{
+        AppName:  "myapp",
+        Handler:  sendNotification,
         Priority: 20,
     })
 }
 
-func calculateTotal(doc *document.DynamicDoc) error {
+func calculateTotal(ctx *document.DocContext, doc document.Document) error {
     // Business logic here
+    return nil
+}
+
+func sendNotification(ctx *document.DocContext, doc document.Document) error {
     return nil
 }
 ```
 
 ## Available Events
 
-`BeforeInsert`, `AfterInsert`, `BeforeUpdate`, `AfterUpdate`, `BeforeSave`, `AfterSave`, `Validate`, `BeforeDelete`, `AfterDelete`, `OnTrash`, `BeforeSubmit`, `OnSubmit`, `AfterSubmit`, `BeforeCancel`, `OnCancel`, `AfterCancel`
+Use the `document.Event...` constants when registering handlers:
+
+- `document.EventBeforeInsert`
+- `document.EventAfterInsert`
+- `document.EventBeforeValidate`
+- `document.EventValidate`
+- `document.EventBeforeSave`
+- `document.EventAfterSave`
+- `document.EventOnUpdate`
+- `document.EventBeforeSubmit`
+- `document.EventOnSubmit`
+- `document.EventBeforeCancel`
+- `document.EventOnCancel`
+- `document.EventOnTrash`
+- `document.EventAfterDelete`
+- `document.EventOnChange`
 
 ## Priority & Dependencies
 
 - **Priority**: Lower number runs first (10 before 20)
-- **Dependencies**: Declare hooks that must run before yours
+- **Dependencies**: `DependsOn` lists app names that must run before yours
 
 ```go
-hooks.Register(hooks.Hook{
-    Event:      "BeforeSave",
-    DocType:    "Sales Order",
-    Handler:    applyDiscount,
-    Priority:   20,
-    DependsOn:  []string{"calculateTotal"},  // Must run after calculateTotal
-})
-```
-
-## Scheduler Hooks
-
-```go
-hooks.RegisterScheduler(hooks.SchedulerHook{
-    Name:     "send_daily_digest",
-    Cron:     "0 9 * * *",       // Every day at 9am
-    Handler:  sendDailyDigest,
+hr.Register("Sales Order", document.EventBeforeSave, hooks.PrioritizedHandler{
+    AppName:   "pricing",
+    Handler:   applyDiscount,
+    Priority:  20,
+    DependsOn: []string{"taxes"}, // Run after handlers registered by the taxes app
 })
 ```
 

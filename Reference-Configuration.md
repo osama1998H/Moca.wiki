@@ -65,6 +65,23 @@ All string values support `${VAR}` and `${VAR:-default}` syntax.
 
 Site-specific configuration in `sites/{site}/site_config.yaml` is merged on top of project config.
 
+## Backup Encryption Key Resolution
+
+The backup CLI reads the encryption key for encrypted backup create/restore operations in this order:
+
+1. `--encryption-key`
+2. `backup.encryption_key` in `moca.yaml`
+3. `MOCA_ENCRYPTION_KEY`
+
+Example:
+
+```yaml
+backup:
+  encryption_key: ${MOCA_ENCRYPTION_KEY}
+```
+
+This key is used by `moca backup create --encrypt` and by restore operations against `.enc` backup files. Field encryption for `Password` document fields is enabled from the `MOCA_ENCRYPTION_KEY` environment variable on the server side.
+
 ## Related
 
 - [Configuration Guide](Guide-Configuration)

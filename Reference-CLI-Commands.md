@@ -52,6 +52,8 @@ The CLI automatically detects context:
 | `moca desk dev` | Start Vite dev server with HMR |
 | `moca desk update` | Update @osama1998h/desk package |
 | `moca build desk` | Production build of desk |
+| `moca build app <name>` | Verify an app compiles in the workspace |
+| `moca build server` | Compile `moca-server` with installed apps included |
 
 ### Database
 
@@ -88,6 +90,10 @@ The CLI automatically detects context:
 | `moca backup create` | Create site backup |
 | `moca backup restore <file>` | Restore from backup |
 | `moca backup list` | List backups |
+| `moca backup verify <file>` | Validate backup checksum / gzip / SQL structure |
+| `moca backup schedule` | Configure automated backups |
+
+`moca backup create --encrypt` writes an encrypted `.enc` backup file. The key is resolved from `--encryption-key`, `backup.encryption_key`, or `MOCA_ENCRYPTION_KEY`.
 
 ### Queue & Events
 
