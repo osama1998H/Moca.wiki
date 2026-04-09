@@ -302,5 +302,3 @@ moca desk dev
 ```
 
 Changes to your extension components are picked up by Vite's hot module replacement. If you add or remove entries in `desk-manifest.json`, restart the dev server to regenerate `.moca-extensions.ts`.
-
-The bundled `mocaDeskPlugin()` also resolves `react`, `react-dom`, and `@osama1998h/desk` from the project's `desk/node_modules` and allows Vite to serve files from the project root, so extension components under `apps/*/desk/**` work in development without extra Vite aliases.

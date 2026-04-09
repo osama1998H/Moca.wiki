@@ -20,7 +20,7 @@ apps/todo/
         └── doctypes/
 ```
 
-The app is automatically added to `go.work`. The scaffolded `hooks.go` file also registers the app's `Initialize()` function so `moca serve` and `moca build server` can load its hooks and controllers automatically.
+The app is automatically added to `go.work`.
 
 ## Define a DocType
 
@@ -50,26 +50,15 @@ Edit `apps/todo/hooks.go`:
 ```go
 package todo
 
-import (
-    "time"
-
-    "github.com/osama1998H/moca/pkg/apps"
-    "github.com/osama1998H/moca/pkg/document"
-    "github.com/osama1998H/moca/pkg/hooks"
-)
+import "github.com/osama1998H/moca/pkg/hooks"
 
 func init() {
-    apps.MustRegisterInit("todo", Initialize)
-}
-
-func Initialize(cr *document.ControllerRegistry, hr *hooks.HookRegistry) {
-    hr.Register("Todo Item", document.EventValidate, hooks.PrioritizedHandler{
-        AppName: "todo",
-        Handler: func(ctx *document.DocContext, doc document.Document) error {
+    hooks.Register(hooks.Hook{
+        Event:   "Validate",
+        DocType: "Todo Item",
+        Handler: func(doc *document.DynamicDoc) error {
             if doc.Get("status") == "Completed" && doc.Get("due_date") == nil {
-                if err := doc.Set("due_date", time.Now().Format("2006-01-02")); err != nil {
-                    return err
-                }
+                doc.Set("due_date", time.Now().Format("2006-01-02"))
             }
             return nil
         },
@@ -83,7 +72,6 @@ func Initialize(cr *document.ControllerRegistry, hr *hooks.HookRegistry) {
 ```bash
 moca app install todo --site mysite
 moca db migrate --site mysite
-moca build app todo
 ```
 
 ## Add Desk Extensions (Optional)
