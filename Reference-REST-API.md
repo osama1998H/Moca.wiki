@@ -16,6 +16,25 @@ http://{host}:{port}/api/v1
 | `Content-Type` | For POST/PUT | `application/json` |
 | `Authorization` | If authenticated | `Bearer {token}` or `token {api_key}:{api_secret}` |
 
+## Browser Authentication / SSO
+
+These endpoints are browser redirect flows rather than JSON CRUD endpoints.
+
+| Method | Endpoint | Purpose |
+|--------|----------|---------|
+| `GET` | `/api/v1/auth/sso/authorize?provider={name}` | Start an OAuth2, OIDC, or SAML login flow |
+| `GET` | `/api/v1/auth/sso/callback?state=...&code=...` | OAuth2 / OIDC callback that creates a session on success |
+| `GET` | `/api/v1/auth/saml/metadata?provider={name}` | Return SAML SP metadata XML for IdP configuration |
+| `POST` | `/api/v1/auth/saml/acs` | Consume the SAML assertion and finalize login |
+
+Operational notes:
+
+- all SSO requests still require `X-Moca-Site`
+- `redirect_to` is optional on `/auth/sso/authorize`, but it must be a relative path such as `/desk` or `/app/todo`
+- CSRF state is stored in Redis for 10 minutes and consumed once
+- successful login sets the `moca_sid` cookie and redirects to `/desk` or the saved `redirect_to`
+- failures redirect to `/desk/login?error=sso_failed&message=...`
+
 ## Document CRUD
 
 ### List Documents

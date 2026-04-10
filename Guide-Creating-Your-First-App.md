@@ -20,7 +20,7 @@ apps/todo/
         └── doctypes/
 ```
 
-The app is automatically added to `go.work`.
+The app is automatically added to `go.work`. The scaffolded `hooks.go` file also registers the app's `Initialize()` function so `moca serve` and `moca build server` can load its hooks and controllers automatically.
 
 ## Define a DocType
 
@@ -30,18 +30,33 @@ Create `apps/todo/modules/todo/doctypes/todo_item/todo_item.json`:
 {
   "name": "Todo Item",
   "module": "Todo",
-  "naming": "autoincrement",
+  "label": "Todo Item",
+  "naming_rule": {
+    "rule": "autoincrement"
+  },
+  "title_field": "title",
   "fields": [
-    { "fieldname": "title", "fieldtype": "Data", "label": "Title", "reqd": 1 },
-    { "fieldname": "status", "fieldtype": "Select", "label": "Status", "options": "Open\nCompleted", "default": "Open" },
-    { "fieldname": "due_date", "fieldtype": "Date", "label": "Due Date" },
-    { "fieldname": "priority", "fieldtype": "Select", "label": "Priority", "options": "Low\nMedium\nHigh", "default": "Medium" }
+    { "name": "title", "field_type": "Data", "label": "Title", "required": true, "in_list_view": true, "searchable": true },
+    { "name": "status", "field_type": "Select", "label": "Status", "options": "Open\nCompleted", "default": "Open", "in_list_view": true, "in_filter": true },
+    { "name": "due_date", "field_type": "Date", "label": "Due Date" },
+    { "name": "priority", "field_type": "Select", "label": "Priority", "options": "Low\nMedium\nHigh", "default": "Medium" }
   ],
+  "api_config": {
+    "enabled": true,
+    "allow_list": true,
+    "allow_get": true,
+    "allow_create": true,
+    "allow_update": true,
+    "allow_delete": true,
+    "allow_count": true
+  },
   "permissions": [
-    { "role": "System Manager", "read": 1, "write": 1, "create": 1, "delete": 1 }
+    { "role": "System Manager", "doctype_perm": 63 }
   ]
 }
 ```
+
+When you scaffold with `moca app new todo --doctype "Todo Item"`, the generated DocType now uses `title_field: "title"` and includes `api_config` by default so you do not need to patch the generated JSON before enabling CRUD access.
 
 ## Write Hooks
 
@@ -50,15 +65,29 @@ Edit `apps/todo/hooks.go`:
 ```go
 package todo
 
-import "github.com/osama1998H/moca/pkg/hooks"
+import (
+    "time"
+
+    "github.com/osama1998H/moca/pkg/apps"
+    "github.com/osama1998H/moca/pkg/document"
+    "github.com/osama1998H/moca/pkg/hooks"
+)
 
 func init() {
-    hooks.Register(hooks.Hook{
-        Event:   "Validate",
-        DocType: "Todo Item",
-        Handler: func(doc *document.DynamicDoc) error {
+    apps.MustRegisterInit("todo", Initialize)
+}
+
+func Initialize(cr *document.ControllerRegistry, hr *hooks.HookRegistry) {
+    // Register controller overrides if needed:
+    // cr.RegisterOverride("Todo Item", NewTodoItemController)
+
+    hr.Register("Todo Item", document.EventValidate, hooks.PrioritizedHandler{
+        AppName: "todo",
+        Handler: func(ctx *document.DocContext, doc document.Document) error {
             if doc.Get("status") == "Completed" && doc.Get("due_date") == nil {
-                doc.Set("due_date", time.Now().Format("2006-01-02"))
+                if err := doc.Set("due_date", time.Now().Format("2006-01-02")); err != nil {
+                    return err
+                }
             }
             return nil
         },
@@ -72,7 +101,10 @@ func init() {
 ```bash
 moca app install todo --site mysite
 moca db migrate --site mysite
+moca build app todo
 ```
+
+Use `moca build server` when you need a compiled `moca-server` binary with installed apps blank-imported into the build.
 
 ## Add Desk Extensions (Optional)
 

@@ -14,7 +14,7 @@
 | `Markdown Editor` | Text | `TEXT` | Markdown content |
 | `Code` | Text | `TEXT` | Code editor |
 | `HTML Editor` | Text | `TEXT` | Raw HTML |
-| `Password` | Text | `VARCHAR(140)` | Masked input, hashed storage |
+| `Password` | Text | `TEXT` | Masked input; encrypted at rest when field encryption is enabled |
 | `Int` | Number | `INTEGER` | Integer |
 | `Float` | Number | `DOUBLE PRECISION` | Floating point |
 | `Currency` | Number | `NUMERIC(18,6)` | Monetary value |
@@ -59,6 +59,14 @@ The `options` property has type-specific meanings:
 | `Link` | Target DocType name | `"User"` |
 | `Table` | Child DocType name | `"Order Item"` |
 | `Data` | Validation type | `"Email"`, `"URL"`, `"Phone"` |
+
+## Password Field Notes
+
+`Password` fields are regular document fields, not the special login-password storage used by the builtin `User` doctype.
+
+- when `MOCA_ENCRYPTION_KEY` is set, `Password` field values are encrypted before save and transparently decrypted on reads
+- when field encryption is not enabled, the field stores plain text in the document table
+- encrypted values are stored in `TEXT` columns with an `enc:v1:` prefix
 
 ## Related
 
