@@ -24,6 +24,13 @@
 | OIDC SSO | Browser login with discovery and ID token verification | Implemented |
 | SAML 2.0 SSO | Enterprise browser login via SP metadata + ACS | Implemented |
 
+For browser-authenticated clients:
+
+- `POST /api/v1/auth/login` sets `moca_sid` and `moca_rid` as `HttpOnly` cookies
+- login and refresh responses return only `access_token` and `expires_in`; the refresh token stays in `moca_rid`
+- `POST /api/v1/auth/refresh` can read the refresh token from `moca_rid` when the request body omits `refresh_token`, and it rotates the cookie on success
+- `POST /api/v1/auth/logout` clears both cookies
+
 ## Password Security
 
 - bcrypt hashing with configurable work factor

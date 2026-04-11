@@ -98,7 +98,7 @@ moca build server             # Compile moca-server with installed apps included
 
 ## Core App
 
-The builtin `pkg/builtin/core` package ships with the framework and provides 9 foundational DocTypes:
+The builtin `pkg/builtin/core` package ships with the framework and provides 11 foundational DocTypes:
 
 | DocType | Purpose |
 |---------|---------|
@@ -110,6 +110,8 @@ The builtin `pkg/builtin/core` package ships with the framework and provides 9 f
 | HasRole | User-Role join table |
 | ModuleDef | Module grouping for DocTypes |
 | SSOProvider | External identity provider configuration |
+| Notification | In-app notification records for users |
+| NotificationSettings | Per-DocType notification rules |
 | SystemSettings | System-wide settings (singleton) |
 
 These are auto-seeded into every new site.

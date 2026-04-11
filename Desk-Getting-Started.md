@@ -45,6 +45,7 @@ my-project/
 │   ├── tsconfig.json         # Composite project references
 │   ├── tsconfig.app.json     # React app config
 │   ├── tsconfig.node.json    # Node build tools config
+│   ├── .env                  # Sets VITE_MOCA_SITE for local development
 │   ├── .moca-extensions.ts   # Auto-generated (do not edit, gitignored)
 │   ├── .gitignore
 │   └── src/
@@ -68,11 +69,15 @@ import "../.moca-extensions";
 import "./overrides";
 
 const app = createDeskApp({
-  // Project-level configuration
+  siteName: import.meta.env.VITE_MOCA_SITE,
+  // Project-level configuration:
+  // theme: { ... },
 });
 
 app.mount("#root");
 ```
+
+Passing `siteName` into `createDeskApp()` updates the shared API client as well as the React config context, so requests made outside hooks still include the correct `X-Moca-Site` header. If you bootstrap the desk in a custom way, you can also call `setSite()` directly.
 
 **`desk/vite.config.ts`** uses the Moca Vite plugin that handles React, TailwindCSS, base path (`/desk/`), API proxy, and WebSocket proxy:
 
@@ -93,6 +98,7 @@ The `@osama1998h/desk` package provides:
 
 - **`createDeskApp(config?)`** -- factory function that initializes providers, router, and renders the desk UI
 - **`mocaDeskPlugin(options?)`** -- Vite plugin that configures React, TailwindCSS, proxy, and base path
+- **API client utilities** -- `setSite()` for programmatic `X-Moca-Site` control outside React context
 - **Registries** -- `registerFieldType()`, `registerPage()`, `registerSidebarItem()`, `registerDashboardWidget()` for extending the desk
 - **Hooks** -- `useAuth()`, `useWebSocket()`, `useMetaType()`, `useDocument()`, `useDocList()`, `useRealtimeDoc()`, `useDocVersions()`, `useDeskConfig()`
 - **Components** -- `FieldRenderer` for rendering document fields

@@ -104,6 +104,8 @@ moca db migrate --site mysite
 moca build app todo
 ```
 
+`moca app install` now seeds the app's `DocType` and `DocPerm` records as part of installation, so newly installed DocTypes are visible to the resource API and Desk sidebar without extra bootstrap steps.
+
 Use `moca build server` when you need a compiled `moca-server` binary with installed apps blank-imported into the build.
 
 ## Add Desk Extensions (Optional)

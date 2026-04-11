@@ -16,6 +16,32 @@ http://{host}:{port}/api/v1
 | `Content-Type` | For POST/PUT | `application/json` |
 | `Authorization` | If authenticated | `Bearer {token}` or `token {api_key}:{api_secret}` |
 
+## Interactive API Docs
+
+| Method | Endpoint | Purpose |
+|--------|----------|---------|
+| `GET` | `/api/v1/openapi.json` | Generate the OpenAPI 3.0.3 spec as JSON |
+| `GET` | `/api/docs` | Open Swagger UI for the current API version |
+
+Operational notes:
+
+- include `X-Moca-Site` when you want the generated spec to include the current site's DocTypes
+- Swagger UI loads `/api/v1/openapi.json` from the same origin
+
+## Authentication
+
+| Method | Endpoint | Purpose |
+|--------|----------|---------|
+| `POST` | `/api/v1/auth/login` | Email/password login; sets browser auth cookies and returns an access token |
+| `POST` | `/api/v1/auth/refresh` | Rotate the access token and refresh cookie |
+| `POST` | `/api/v1/auth/logout` | Destroy the current session and clear auth cookies |
+
+Operational notes:
+
+- browser login sets both `moca_sid` and `moca_rid` as `HttpOnly` cookies
+- login and refresh responses return `access_token` plus `expires_in`; the refresh token is no longer returned in JSON bodies
+- `/auth/refresh` accepts either a JSON `refresh_token` or the `moca_rid` cookie and rotates `moca_rid` on success
+
 ## Browser Authentication / SSO
 
 These endpoints are browser redirect flows rather than JSON CRUD endpoints.
@@ -34,6 +60,20 @@ Operational notes:
 - CSRF state is stored in Redis for 10 minutes and consumed once
 - successful login sets the `moca_sid` cookie and redirects to `/desk` or the saved `redirect_to`
 - failures redirect to `/desk/login?error=sso_failed&message=...`
+
+## Notifications
+
+| Method | Endpoint | Purpose |
+|--------|----------|---------|
+| `GET` | `/api/v1/notifications` | List unread notifications for the authenticated user |
+| `GET` | `/api/v1/notifications/count` | Return the unread notification count |
+| `PUT` | `/api/v1/notifications/mark-read` | Mark specific notifications, or all unread notifications, as read |
+
+Operational notes:
+
+- notification endpoints require both authentication and site context
+- `GET /api/v1/notifications` accepts `limit` from `1` to `100` and defaults to `20`
+- `PUT /api/v1/notifications/mark-read` expects `{ "names": ["notification-id"] }`; use `{ "names": ["*"] }` to mark all unread notifications as read
 
 ## Document CRUD
 

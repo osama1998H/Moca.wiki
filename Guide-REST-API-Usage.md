@@ -22,6 +22,12 @@ All requests must include the site identifier:
 X-Moca-Site: mysite
 ```
 
+## Interactive Docs
+
+- Open `/api/docs` in the browser for Swagger UI
+- Fetch `/api/v1/openapi.json` when you need a machine-readable OpenAPI document
+- Include `X-Moca-Site` when you want the generated spec to reflect the current site's DocTypes
+
 ## Filtering
 
 Use query parameters with operators:

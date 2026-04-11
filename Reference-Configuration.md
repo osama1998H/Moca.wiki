@@ -82,6 +82,29 @@ backup:
 
 This key is used by `moca backup create --encrypt` and by restore operations against `.enc` backup files. Field encryption for `Password` document fields is enabled from the `MOCA_ENCRYPTION_KEY` environment variable on the server side.
 
+## Notification Delivery
+
+`notification.email` configures the sender used by document-triggered notifications.
+
+```yaml
+notification:
+  email:
+    provider: smtp
+    smtp:
+      host: smtp.example.com
+      port: 587
+      user: ${SMTP_USER}
+      password: ${SMTP_PASSWORD}
+      from_name: Moca
+      from_addr: no-reply@example.com
+      use_tls: true
+```
+
+- `provider: smtp` (or omitting `provider`) uses `notification.email.smtp`; `port` defaults to `587`
+- `provider: ses` uses `notification.email.ses.region` and `notification.email.ses.from_addr`, but SMTP is the practical delivery path today
+- when no email provider is configured, Moca keeps notifications in-app only
+- SMTP `user` and `password` support the same `${ENV_VAR}` interpolation as the rest of `moca.yaml`
+
 ## Related
 
 - [Configuration Guide](Guide-Configuration)
