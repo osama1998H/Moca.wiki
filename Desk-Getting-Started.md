@@ -61,13 +61,21 @@ my-project/
 
 ### Key files
 
-**`desk/src/main.tsx`** is the entry point. It creates and mounts the desk application:
+**`desk/src/main.tsx`** is the entry point. The scaffolded starter mounts the desk application with the package defaults:
 
 ```tsx
 import { createDeskApp } from "@osama1998h/desk";
 import "../.moca-extensions";
 import "./overrides";
 
+createDeskApp().mount("#root");
+```
+
+By default, `createDeskApp()` reads `VITE_MOCA_SITE` from the package config and the shared API client, so the standard starter already sends the correct `X-Moca-Site` header during local development.
+
+If you need to override the site or other runtime config explicitly, pass `siteName` into `createDeskApp()`:
+
+```tsx
 const app = createDeskApp({
   siteName: import.meta.env.VITE_MOCA_SITE,
   // Project-level configuration:
@@ -77,7 +85,7 @@ const app = createDeskApp({
 app.mount("#root");
 ```
 
-Passing `siteName` into `createDeskApp()` updates the shared API client as well as the React config context, so requests made outside hooks still include the correct `X-Moca-Site` header. If you bootstrap the desk in a custom way, you can also call `setSite()` directly.
+Passing `siteName` explicitly updates the shared API client as well as the React config context, so requests made outside hooks still include the correct `X-Moca-Site` header. If you bootstrap the desk in a custom way, you can also call `setSite()` directly.
 
 **`desk/vite.config.ts`** uses the Moca Vite plugin that handles React, TailwindCSS, base path (`/desk/`), API proxy, and WebSocket proxy:
 
