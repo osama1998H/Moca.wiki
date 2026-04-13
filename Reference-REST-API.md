@@ -28,166 +28,131 @@ Operational notes:
 - include `X-Moca-Site` when you want the generated spec to include the current site's DocTypes
 - Swagger UI loads `/api/v1/openapi.json` from the same origin
 
-## Authentication
 
-| Method | Endpoint | Purpose |
-|--------|----------|---------|
-| `POST` | `/api/v1/auth/login` | Email/password login; sets browser auth cookies and returns an access token |
-| `POST` | `/api/v1/auth/refresh` | Rotate the access token and refresh cookie |
-| `POST` | `/api/v1/auth/logout` | Destroy the current session and clear auth cookies |
+<!-- AUTO-GENERATED:START -->
+### Document CRUD
 
-Operational notes:
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | /api/v1/resource/{doctype} | List documents of a given DocType |
+| POST | /api/v1/resource/{doctype} | Create a new document |
+| GET | /api/v1/resource/{doctype}/{name} | Fetch a single document |
+| PUT | /api/v1/resource/{doctype}/{name} | Update a document |
+| DELETE | /api/v1/resource/{doctype}/{name} | Delete a document |
+| GET | /api/v1/resource/{doctype}/{name}/versions | List document versions |
+| GET | /api/v1/meta/{doctype} | Fetch DocType metadata (schema) |
 
-- browser login sets both `moca_sid` and `moca_rid` as `HttpOnly` cookies
-- login and refresh responses return `access_token` plus `expires_in`; the refresh token is no longer returned in JSON bodies
-- `/auth/refresh` accepts either a JSON `refresh_token` or the `moca_rid` cookie and rotates `moca_rid` on success
+### Authentication
 
-## Browser Authentication / SSO
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| POST | /api/v1/auth/login | Authenticate with email and password |
+| POST | /api/v1/auth/refresh | Refresh an access token |
+| POST | /api/v1/auth/logout | Invalidate the current session |
 
-These endpoints are browser redirect flows rather than JSON CRUD endpoints.
+### SSO / OAuth2 / SAML
 
-| Method | Endpoint | Purpose |
-|--------|----------|---------|
-| `GET` | `/api/v1/auth/sso/authorize?provider={name}` | Start an OAuth2, OIDC, or SAML login flow |
-| `GET` | `/api/v1/auth/sso/callback?state=...&code=...` | OAuth2 / OIDC callback that creates a session on success |
-| `GET` | `/api/v1/auth/saml/metadata?provider={name}` | Return SAML SP metadata XML for IdP configuration |
-| `POST` | `/api/v1/auth/saml/acs` | Consume the SAML assertion and finalize login |
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | /api/v1/auth/oauth2/authorize | Initiate OAuth2 authorization flow |
+| GET | /api/v1/auth/oauth2/callback | OAuth2 authorization code callback |
+| GET | /api/v1/auth/saml/metadata | SAML Service Provider metadata (XML) |
+| POST | /api/v1/auth/saml/acs | SAML Assertion Consumer Service endpoint |
 
-Operational notes:
+### Workflow
 
-- all SSO requests still require `X-Moca-Site`
-- `redirect_to` is optional on `/auth/sso/authorize`, but it must be a relative path such as `/desk` or `/app/todo`
-- CSRF state is stored in Redis for 10 minutes and consumed once
-- successful login sets the `moca_sid` cookie and redirects to `/desk` or the saved `redirect_to`
-- failures redirect to `/desk/login?error=sso_failed&message=...`
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| POST | /api/v1/workflow/{doctype}/{name}/transition | Trigger a workflow state transition |
+| GET | /api/v1/workflow/{doctype}/{name}/state | Get current workflow state |
+| GET | /api/v1/workflow/{doctype}/{name}/history | List workflow transition history |
+| GET | /api/v1/workflow/{doctype}/pending | List documents pending a workflow action |
 
-## Notifications
+### Notifications
 
-| Method | Endpoint | Purpose |
-|--------|----------|---------|
-| `GET` | `/api/v1/notifications` | List unread notifications for the authenticated user |
-| `GET` | `/api/v1/notifications/count` | Return the unread notification count |
-| `PUT` | `/api/v1/notifications/mark-read` | Mark specific notifications, or all unread notifications, as read |
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | /api/v1/notifications | List notifications for the current user |
+| GET | /api/v1/notifications/count | Count unread notifications |
+| POST | /api/v1/notifications/mark-read | Mark one or more notifications as read |
 
-Operational notes:
+### Search
 
-- notification endpoints require both authentication and site context
-- `GET /api/v1/notifications` accepts `limit` from `1` to `100` and defaults to `20`
-- `PUT /api/v1/notifications/mark-read` expects `{ "names": ["notification-id"] }`; use `{ "names": ["*"] }` to mark all unread notifications as read
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | /api/v1/search | Full-text search across all DocTypes |
+| GET | /api/v1/search/{doctype} | Full-text search within a specific DocType |
 
-## Workflow
+### File Upload
 
-| Method | Endpoint | Purpose |
-|--------|----------|---------|
-| `POST` | `/api/v1/workflow/{doctype}/{name}/transition` | Execute a workflow action on a document |
-| `GET` | `/api/v1/workflow/{doctype}/{name}/state` | Return current workflow state plus available actions |
-| `GET` | `/api/v1/workflow/{doctype}/{name}/history` | Return recorded workflow action history for the document |
-| `GET` | `/api/v1/workflow/pending` | Return pending workflow items for the current user |
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| POST | /api/v1/files/upload | Upload a file attachment |
+| GET | /api/v1/files/{file_id}/download | Download an uploaded file |
 
-Operational notes:
+### Reports & Dashboards
 
-- workflow endpoints require both authentication and `X-Moca-Site`
-- transition requests use a JSON body with `action` and optional `comment` / `branch`
-- transition responses return `{ "data": { "status": "transitioned", "state": ... } }`
-- state responses return `{ "data": { "state": ..., "actions": [...] } }`
-- branch-aware workflows expose branch objects with `branch_name`, `current_state`, `style`, `is_active`, `entered_at`, and optional `sla_deadline`
-- available actions expose `action`, `to_state`, `branch_name`, `require_comment`, and `style`
-- `GET /api/v1/workflow/pending` currently returns an empty array placeholder
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | /api/v1/reports | List available reports |
+| GET | /api/v1/reports/{report_name} | Fetch report metadata |
+| POST | /api/v1/reports/{report_name}/run | Execute a report with parameters |
+| GET | /api/v1/dashboards | List available dashboards |
+| GET | /api/v1/dashboards/{dashboard_name} | Fetch a dashboard definition |
 
-## Document CRUD
+### GraphQL
 
-### List Documents
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| POST | /api/graphql | Execute a GraphQL query or mutation |
+| GET | /api/graphql | GraphQL introspection (GET) |
 
-```
-GET /api/v1/document/{doctype}
-```
+### Server Method Calls
 
-**Query Parameters:**
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| POST | /api/method/{dotted.path} | Invoke a whitelisted server-side method |
+| GET | /api/method/{dotted.path} | Invoke a whitelisted server-side method (GET) |
 
-| Parameter | Type | Description |
-|-----------|------|-------------|
-| `fields` | JSON array | Fields to return (default: all) |
-| `filters` | JSON array | Filter conditions |
-| `order_by` | string | Sort field and direction |
-| `limit_start` | int | Offset (default: 0) |
-| `limit_page_length` | int | Page size (default: 20) |
+### Custom Endpoints
 
-### Create Document
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| ANY | /api/v1/custom/{endpoint} | App-defined custom REST endpoint |
 
-```
-POST /api/v1/document/{doctype}
-Content-Type: application/json
+### OpenAPI & Docs
 
-{ "field1": "value1", "field2": "value2" }
-```
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | /api/openapi.json | OpenAPI 3.0 specification (JSON) |
+| GET | /api/docs | Interactive Swagger UI documentation |
 
-### Get Document
+### Health & Metrics
 
-```
-GET /api/v1/document/{doctype}/{name}
-```
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | /health | Aggregate health check (all subsystems) |
+| GET | /health/ready | Readiness probe (DB + Redis reachable) |
+| GET | /health/live | Liveness probe (process alive) |
+| GET | /metrics | Prometheus metrics endpoint |
 
-### Update Document
+### Rate Limiting
 
-```
-PUT /api/v1/document/{doctype}/{name}
-Content-Type: application/json
+All API endpoints are subject to rate limiting. Limits are applied per tenant and per user.
 
-{ "field1": "new_value" }
-```
+When a request exceeds the configured limit the server responds with HTTP **429 Too Many Requests**.
 
-### Delete Document
-
-```
-DELETE /api/v1/document/{doctype}/{name}
-```
-
-## Response Format
-
-### Success
-
-```json
-{
-  "data": { ... },
-  "message": "OK"
-}
-```
-
-### Error
-
-```json
-{
-  "error": {
-    "type": "ValidationError",
-    "message": "Title is required",
-    "field": "title"
-  }
-}
-```
-
-## HTTP Status Codes
-
-| Code | Meaning |
-|------|---------|
-| 200 | Success |
-| 201 | Created |
-| 400 | Bad Request (validation error) |
-| 401 | Unauthorized |
-| 403 | Forbidden (permission denied) |
-| 404 | Not Found |
-| 409 | Conflict (duplicate name) |
-| 429 | Rate Limited |
-| 500 | Internal Server Error |
-
-## Rate Limiting
-
-Sliding window rate limiter backed by Redis. Limits returned in response headers:
+The following headers are included in every API response:
 
 ```
-X-RateLimit-Limit: 100
-X-RateLimit-Remaining: 95
-X-RateLimit-Reset: 1620000000
+X-RateLimit-Limit:     1000
+X-RateLimit-Remaining: 42
+X-RateLimit-Reset:     1712000000
+Retry-After:           30
 ```
+
+
+<!-- AUTO-GENERATED:END -->
 
 ## Related
 
