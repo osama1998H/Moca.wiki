@@ -45,6 +45,9 @@
 
 **Operations**
 - [Deployment](Operations-Deployment)
+  - [Single Server](Operations-Deployment-Single-Server)
+  - [Docker](Operations-Deployment-Docker)
+  - [Kubernetes](Operations-Deployment-Kubernetes)
 - [Docker Setup](Operations-Docker-Setup)
 - [Backup & Restore](Operations-Backup-and-Restore)
 - [Monitoring](Operations-Monitoring)
