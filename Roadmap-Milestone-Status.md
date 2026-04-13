@@ -23,26 +23,21 @@
 | 14 | Permission Engine | RBAC, field-level security, row-level security, custom rules |
 | 15 | Background Jobs & Events | Redis Streams worker, scheduler, Kafka/Redis events, outbox, search sync |
 | 16 | CLI Queue/Events/Search/Monitor | `moca queue`, `moca events`, `moca search`, `moca monitor` commands |
+| 17 | React Desk Foundation | App shell, MetaProvider, FormView, ListView, field components |
+| 18 | API Keys & Webhooks | API key auth, webhook dispatcher, custom endpoints, APIConfig |
+| 19 | Desk Real-Time & Custom Fields | WebSocket hub, custom field type registry, version tracking |
+| 20 | GraphQL, Dashboards & Reports | GraphQL auto-gen, dashboard framework, report engine, i18n, file storage |
+| 21 | Deployment & Infrastructure | `moca generate` (7 generators), `moca deploy` (6 commands), backup automation |
+| 22 | Security Hardening | OAuth2, SAML/OIDC SSO, encryption at rest, notifications |
+| 23 | Workflow Engine | State machine, transitions, approval chains, SLA timers |
+| 24 | Observability & Profiling | Prometheus metrics, OpenTelemetry tracing, `moca doctor`, profiling |
+| 25 | Testing Framework | Test runner, fixture generation, coverage, test data factories |
 
 ## In Progress
 
 | MS | Name | Description |
 |----|------|-------------|
-| 17 | React Desk Foundation | App shell, MetaProvider, FormView, ListView, field components |
-
-## Planned (v1.0)
-
-| MS | Name | Description |
-|----|------|-------------|
-| 18 | API Keys & Webhooks | API key auth, webhook dispatcher, custom endpoints, APIConfig per DocType |
-| 19 | Desk Real-Time | WebSocket hub, custom field type registry, version tracking |
-| 20 | GraphQL & Dashboard | GraphQL auto-generation, dashboard framework, report engine, i18n |
-| 21 | Deployment | Infrastructure generation, production process management, Docker/K8s |
-| 22 | Security Hardening | OAuth2, SAML/OIDC SSO, encryption at rest, notifications |
-| 23 | Workflow Engine | State machine, transitions, approval chains, SLA timers |
-| 24 | Observability | Prometheus metrics, OpenTelemetry tracing, profiling, `moca doctor` |
-| 25 | Testing Framework | Test runner, fixture generation, coverage, UI tests |
-| 26 | Documentation & v1.0 | Complete docs, packaging, polish, v1.0 release |
+| 26 | Documentation & v1.0 | Developer docs, packaging, Docker images, deployment guides |
 
 ## Post-v1.0
 
