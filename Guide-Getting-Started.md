@@ -15,6 +15,12 @@
 go install github.com/osama1998H/moca/cmd/moca@latest
 ```
 
+Or use the install script:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/osama1998H/moca/main/install.sh | sh
+```
+
 ## 2. Create a Project
 
 ```bash

@@ -108,6 +108,16 @@ moca build app todo
 
 Use `moca build server` when you need a compiled `moca-server` binary with installed apps blank-imported into the build.
 
+## Test Your App
+
+Run the app's tests:
+
+```bash
+moca test run --app todo --site mysite
+```
+
+This runs all tests in the app's test directory using Moca's test runner with fixture support and coverage reporting.
+
 ## Add Desk Extensions (Optional)
 
 ```bash
