@@ -39,6 +39,7 @@ Each field type maps to a PostgreSQL column type. Every table includes:
 - `name` -- primary key (TEXT or BIGINT depending on naming strategy)
 - `owner`, `creation`, `modified`, `modified_by` -- audit columns
 - `docstatus` -- document workflow state (0=Draft, 1=Submitted, 2=Cancelled)
+- `workflow_state` -- current workflow state name for DocTypes with workflows
 - `_extra` -- JSONB column for dynamic/custom fields
 
 ## Migrator

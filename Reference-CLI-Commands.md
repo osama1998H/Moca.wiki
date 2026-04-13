@@ -48,6 +48,8 @@ The CLI automatically detects context:
 | Command | Description |
 |---------|-------------|
 | `moca serve` | Start dev server (API + worker + scheduler) |
+| `moca dev bench --site <site>` | Run live PostgreSQL / Redis microbenchmarks with percentile output |
+| `moca dev profile` | Capture `pprof` profiles from a running server |
 | `moca desk install` | Install desk npm dependencies |
 | `moca desk dev` | Start Vite dev server with HMR |
 | `moca desk update` | Update @osama1998h/desk package |
@@ -118,10 +120,18 @@ The CLI automatically detects context:
 
 | Command | Description |
 |---------|-------------|
-| `moca monitor live` | Live system dashboard |
-| `moca monitor metrics` | Export Prometheus metrics |
-| `moca doctor` | Run diagnostic checks |
-| `moca log tail` | Stream application logs |
+| `moca doctor` | Run project, infrastructure, and optional per-site health checks |
+| `moca monitor metrics` | Fetch raw Prometheus metrics from `http://localhost:<port>/metrics` |
+| `moca monitor audit` | Query the site audit log with filters for user, DocType, action, and time |
+| `moca monitor live` | Placeholder command that points to metrics, queue, and audit alternatives |
+| `moca log tail` | Stream structured logs from server, worker, and scheduler processes |
+
+Operational notes:
+
+- `moca doctor --site <site>` adds schema, search-index, and queue checks for that site
+- `moca dev profile` requires `development.enable_pprof: true` on the server
+- `moca monitor metrics` assumes the default `/metrics` path
+- `moca monitor live` does not launch a TUI dashboard yet
 
 ### Infrastructure Generation
 

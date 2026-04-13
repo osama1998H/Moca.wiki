@@ -1,92 +1,89 @@
 # Configuration Reference
 
-> Full `moca.yaml` reference with every top-level key, defaults, and environment variables.
+> Reference for the current `moca.yaml` structure used by the server and CLI.
 
-## Complete moca.yaml Structure
+## Top-Level Keys
+
+| Key | Purpose |
+|-----|---------|
+| `moca` | Required framework version / constraint string |
+| `project` | Project metadata such as name and version |
+| `apps` | Installed app sources and version pins |
+| `infrastructure` | PostgreSQL, Redis, Kafka, search, and object storage settings |
+| `development` | Local server, Desk, worker, log, and profiling options |
+| `observability` | Metrics and tracing settings |
+| `notification` | Email delivery provider configuration |
+| `scheduler` | `moca-scheduler` enablement and tick interval |
+| `backup` | Backup destination, retention, encryption, and schedule |
+| `production` | Production port, proxy, TLS, workers, and process manager |
+| `staging` | Optional overrides layered on top of another environment |
+
+## Example Structure
 
 ```yaml
-# Project metadata
+moca: ">=0.1.0"
+
 project:
   name: my-project
   version: 1.0.0
 
-# PostgreSQL connection
-database:
-  host: localhost          # ${DB_HOST:-localhost}
-  port: 5432               # ${DB_PORT:-5432}
-  user: moca               # ${DB_USER:-moca}
-  password: ""             # ${DB_PASSWORD}
-  name: moca_dev           # ${DB_NAME:-moca_dev}
-  pool_size: 20            # Max connections per tenant pool
-  ssl_mode: disable        # disable, require, verify-ca, verify-full
+apps:
+  crm:
+    source: github.com/moca-apps/crm
+    version: "^1.2.0"
 
-# Redis connection
-redis:
-  host: localhost          # ${REDIS_HOST:-localhost}
-  port: 6379               # ${REDIS_PORT:-6379}
-  password: ""             # ${REDIS_PASSWORD}
+infrastructure:
+  database:
+    driver: postgres
+    host: localhost
+    port: 5432
+    system_db: moca_dev
+    user: ${DB_USER}
+    password: ${DB_PASSWORD}
+    pool_size: 20
+  redis:
+    host: localhost
+    port: 6379
+    password: ${REDIS_PASSWORD}
+    db_cache: 0
+    db_queue: 1
+    db_session: 2
+    db_pubsub: 3
+  search:
+    engine: meilisearch
+    host: localhost
+    port: 7700
+    api_key: ${MEILI_API_KEY}
+  kafka:
+    enabled: false
+    brokers: []
+  storage:
+    driver: s3
+    endpoint: http://localhost:9000
+    bucket: moca-dev
+    access_key: ${MINIO_ACCESS_KEY}
+    secret_key: ${MINIO_SECRET_KEY}
 
-# Meilisearch connection
-meilisearch:
-  host: localhost          # ${MEILI_HOST:-localhost}
-  port: 7700               # ${MEILI_PORT:-7700}
-  api_key: ""              # ${MEILI_API_KEY}
-
-# Kafka connection (optional)
-kafka:
-  brokers: []              # ["localhost:9092"]
-  enabled: false
-
-# S3/MinIO storage (optional)
-storage:
-  endpoint: ""             # MinIO/S3 endpoint
-  access_key: ""
-  secret_key: ""
-  bucket: ""
-  region: ""
-
-# Development settings
 development:
-  desk_port: 3000          # Vite dev server port
-  api_port: 8000           # API server port
-  hot_reload: true         # Enable file watching
+  port: 8000
+  desk_port: 3000
+  workers: 1
+  log_dir: logs
+  auto_reload: true
+  desk_dev_server: true
+  enable_pprof: false
 
-# Deployment settings
-deployment:
-  environment: development # development, staging, production
-  workers: 2               # Number of worker processes
-```
+observability:
+  metrics:
+    enabled: true
+    path: /metrics
+  tracing:
+    enabled: false
+    exporter: otlp
+    endpoint: localhost:4317
+    insecure: true
+    sample_rate: 1.0
 
-## Environment Variable Expansion
-
-All string values support `${VAR}` and `${VAR:-default}` syntax.
-
-## Per-Site Overrides
-
-Site-specific configuration in `sites/{site}/site_config.yaml` is merged on top of project config.
-
-## Backup Encryption Key Resolution
-
-The backup CLI reads the encryption key for encrypted backup create and restore operations in this order:
-
-1. `--encryption-key`
-2. `backup.encryption_key` in `moca.yaml`
-3. `MOCA_ENCRYPTION_KEY`
-
-Example:
-
-```yaml
-backup:
-  encryption_key: ${MOCA_ENCRYPTION_KEY}
-```
-
-This key is used by `moca backup create --encrypt` and by restore operations against `.enc` backup files. Field encryption for `Password` document fields is enabled from the `MOCA_ENCRYPTION_KEY` environment variable on the server side.
-
-## Notification Delivery
-
-`notification.email` configures the sender used by document-triggered notifications.
-
-```yaml
 notification:
   email:
     provider: smtp
@@ -98,14 +95,167 @@ notification:
       from_name: Moca
       from_addr: no-reply@example.com
       use_tls: true
+
+scheduler:
+  enabled: true
+  tick_interval: 30s
+
+backup:
+  encrypt: true
+  encryption_key: ${MOCA_ENCRYPTION_KEY}
+  schedule: "0 2 * * *"
+  destination:
+    driver: s3
+    bucket: moca-backups
+    prefix: nightly/
+  retention:
+    daily: 7
+    weekly: 4
+    monthly: 12
+
+production:
+  port: 8000
+  workers: "4"
+  process_manager: systemd
+  log_level: info
+  proxy:
+    engine: caddy
+  tls:
+    provider: acme
+    email: ops@example.com
+
+staging:
+  inherits: production
+  port: 8080
 ```
 
-- `provider: smtp` (or omitting `provider`) uses `notification.email.smtp`; `port` defaults to `587`
-- `provider: ses` uses `notification.email.ses.region` and `notification.email.ses.from_addr`, but SMTP is the practical delivery path today
-- when no email provider is configured, Moca keeps notifications in-app only
-- SMTP `user` and `password` support the same `${ENV_VAR}` interpolation as the rest of `moca.yaml`
+## Infrastructure
+
+### `infrastructure.database`
+
+| Key | Type | Notes |
+|-----|------|-------|
+| `driver` | string | Current runtime expects PostgreSQL |
+| `host` | string | Database host |
+| `port` | int | Database port |
+| `system_db` | string | Shared/system database name |
+| `user` | string | Supports `${ENV_VAR}` expansion |
+| `password` | string | Supports `${ENV_VAR}` expansion |
+| `pool_size` | int | Per-site pool size |
+
+### `infrastructure.redis`
+
+| Key | Type | Notes |
+|-----|------|-------|
+| `host` | string | Redis host |
+| `port` | int | Redis port |
+| `password` | string | Optional AUTH password |
+| `db_cache` | int | Cache DB index |
+| `db_queue` | int | Queue DB index |
+| `db_session` | int | Session DB index |
+| `db_pubsub` | int | Pub/sub DB index |
+
+### `infrastructure.search`
+
+| Key | Type | Notes |
+|-----|------|-------|
+| `engine` | string | Search backend name, typically `meilisearch` |
+| `host` | string | Search host |
+| `port` | int | Search port |
+| `api_key` | string | Optional Meilisearch key |
+
+### `infrastructure.kafka`
+
+| Key | Type | Notes |
+|-----|------|-------|
+| `enabled` | bool | When omitted or false, Kafka checks and publishing stay disabled |
+| `brokers` | array | Broker addresses such as `["localhost:9092"]` |
+
+### `infrastructure.storage`
+
+| Key | Type | Notes |
+|-----|------|-------|
+| `driver` | string | `s3` or `local` |
+| `endpoint` | string | S3-compatible endpoint such as MinIO |
+| `bucket` | string | Bucket name |
+| `access_key` | string | Supports `${ENV_VAR}` expansion |
+| `secret_key` | string | Supports `${ENV_VAR}` expansion |
+
+## Development
+
+| Key | Type | Notes |
+|-----|------|-------|
+| `log_dir` | string | Relative paths resolve from the project root |
+| `port` | int | `moca-server` port for local development |
+| `workers` | int | Local worker count |
+| `desk_port` | int | Vite dev-server port |
+| `auto_reload` | bool | Hot reload behavior |
+| `desk_dev_server` | bool | Proxy `/desk` to the Vite server instead of serving static assets |
+| `enable_pprof` | bool | Enables `/debug/pprof/*` endpoints |
+
+## Observability
+
+### `observability.metrics`
+
+| Key | Type | Default |
+|-----|------|---------|
+| `enabled` | bool | `true` when omitted |
+| `path` | string | `/metrics` |
+
+### `observability.tracing`
+
+| Key | Type | Default |
+|-----|------|---------|
+| `enabled` | bool | `false` |
+| `exporter` | string | `otlp` |
+| `endpoint` | string | `localhost:4317` |
+| `insecure` | bool | `true` when omitted |
+| `sample_rate` | float | `1.0` |
+
+## Notification Delivery
+
+`notification.email` configures document-triggered email delivery.
+
+### `notification.email.smtp`
+
+| Key | Type | Notes |
+|-----|------|-------|
+| `host` | string | SMTP server hostname |
+| `port` | int | Defaults to `587` when unset |
+| `user` | string | Supports `${ENV_VAR}` expansion |
+| `password` | string | Supports `${ENV_VAR}` expansion |
+| `from_name` | string | Display name |
+| `from_addr` | string | Sender email address |
+| `use_tls` | bool | Enables STARTTLS |
+
+### `notification.email.ses`
+
+| Key | Type | Notes |
+|-----|------|-------|
+| `region` | string | AWS region |
+| `from_addr` | string | Verified SES sender address |
+
+Notes:
+
+- `provider: smtp` uses the SMTP block
+- `provider: ses` uses the SES block
+- when no provider is configured, notifications remain in-app only
+
+## Backup Encryption
+
+The backup CLI resolves the encryption key in this order:
+
+1. `--encryption-key`
+2. `backup.encryption_key`
+3. `MOCA_ENCRYPTION_KEY`
+
+`moca backup create --encrypt` writes an encrypted `.enc` artifact. This is separate from field encryption for document `Password` fields, which is controlled by the server-side `MOCA_ENCRYPTION_KEY` environment variable.
+
+## Environment Variable Expansion
+
+All string values support `${VAR}` and `${VAR:-default}` syntax before validation.
 
 ## Related
 
 - [Configuration Guide](Guide-Configuration)
-- [CLI Commands](Reference-CLI-Commands)
+- [CLI Commands Reference](Reference-CLI-Commands)

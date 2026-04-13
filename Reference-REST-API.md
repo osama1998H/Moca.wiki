@@ -75,6 +75,25 @@ Operational notes:
 - `GET /api/v1/notifications` accepts `limit` from `1` to `100` and defaults to `20`
 - `PUT /api/v1/notifications/mark-read` expects `{ "names": ["notification-id"] }`; use `{ "names": ["*"] }` to mark all unread notifications as read
 
+## Workflow
+
+| Method | Endpoint | Purpose |
+|--------|----------|---------|
+| `POST` | `/api/v1/workflow/{doctype}/{name}/transition` | Execute a workflow action on a document |
+| `GET` | `/api/v1/workflow/{doctype}/{name}/state` | Return current workflow state plus available actions |
+| `GET` | `/api/v1/workflow/{doctype}/{name}/history` | Return recorded workflow action history for the document |
+| `GET` | `/api/v1/workflow/pending` | Return pending workflow items for the current user |
+
+Operational notes:
+
+- workflow endpoints require both authentication and `X-Moca-Site`
+- transition requests use a JSON body with `action` and optional `comment` / `branch`
+- transition responses return `{ "data": { "status": "transitioned", "state": ... } }`
+- state responses return `{ "data": { "state": ..., "actions": [...] } }`
+- branch-aware workflows expose branch objects with `branch_name`, `current_state`, `style`, `is_active`, `entered_at`, and optional `sla_deadline`
+- available actions expose `action`, `to_state`, `branch_name`, `require_comment`, and `style`
+- `GET /api/v1/workflow/pending` currently returns an empty array placeholder
+
 ## Document CRUD
 
 ### List Documents

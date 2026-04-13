@@ -11,6 +11,7 @@
 | `naming` | string | No | Naming strategy (default: `autoincrement`) |
 | `fields` | array | Yes | List of field definitions |
 | `permissions` | array | No | Permission rules |
+| `workflow` | object | No | Workflow definition for this DocType |
 | `is_submittable` | bool | No | Enable Submit/Cancel workflow |
 | `is_single` | bool | No | Singleton document (settings) |
 | `is_child_table` | bool | No | Used as child table only |
@@ -54,6 +55,57 @@
 | `submit` | int | Submit permission |
 | `amend` | int | Amend permission |
 | `cancel` | int | Cancel permission |
+
+## Workflow Definition
+
+`workflow` attaches a runtime workflow to the MetaType. Only active workflows are loaded into the server's workflow registry.
+
+### `workflow`
+
+| Property | Type | Description |
+|----------|------|-------------|
+| `name` | string | Workflow name |
+| `doc_type` | string | DocType the workflow belongs to |
+| `is_active` | bool | Enable this workflow for runtime use |
+| `states` | array | Workflow states |
+| `transitions` | array | Allowed transitions |
+| `sla_rules` | array | Optional SLA definitions for workflow states |
+
+### `workflow.states[]`
+
+| Property | Type | Description |
+|----------|------|-------------|
+| `name` | string | State name |
+| `style` | string | UI style label returned to Desk |
+| `doc_status` | int | Optional `docstatus` to set on entry |
+| `update_field` | string | Optional document field to update on entry |
+| `update_value` | string | Value written to `update_field` |
+| `is_fork` | bool | Marks a state as the entry point for parallel branches |
+| `branch_name` | string | Branch identifier for parallel workflows |
+| `join_target` | string | Join state name shared by related branches |
+
+### `workflow.transitions[]`
+
+| Property | Type | Description |
+|----------|------|-------------|
+| `from` | string | Source state |
+| `to` | string | Target state |
+| `action` | string | Action label exposed in the API and Desk |
+| `allowed_roles` | array | Roles allowed to execute the transition |
+| `condition` | string | Optional `expr` condition |
+| `require_comment` | bool | Require a transition comment |
+| `auto_action` | string | Optional registered post-transition handler |
+| `quorum_count` | int | Reserved for approval-quorum workflows |
+| `quorum_roles` | array | Reserved for approval-quorum workflows |
+
+### `workflow.sla_rules[]`
+
+| Property | Type | Description |
+|----------|------|-------------|
+| `state` | string | State the SLA applies to |
+| `max_duration` | duration | Maximum allowed time in state |
+| `escalation_role` | string | Role notified or assigned on breach |
+| `escalation_action` | string | Action name associated with the escalation |
 
 ## Related
 
