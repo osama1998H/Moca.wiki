@@ -30,7 +30,7 @@
 
 ## Linting
 
-golangci-lint v2 with: govet, errcheck, staticcheck, unused. The `spikes/` directory is excluded.
+golangci-lint v2 with: govet, errcheck, staticcheck, unused.
 
 ## PR Process
 
