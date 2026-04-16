@@ -53,6 +53,9 @@
 - [Monitoring](Operations-Monitoring)
 - [Security](Operations-Security)
 
+**Performance**
+- [Benchmarking Guide](Performance-Benchmarking-Guide)
+
 **Project**
 - [Roadmap](Roadmap-Overview)
 - [Milestone Status](Roadmap-Milestone-Status)
