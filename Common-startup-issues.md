@@ -1,5 +1,7 @@
 # Common startup issues
 
+_Fixes land in the next v1.0.x patch release; the exact version is TBD at the time of writing._
+
 Quick-reference troubleshooting for issues that cropped up during the v1.0.4 DX test session. Each entry lists the symptom, likely cause, and where the fix lives.
 
 ## Browser login returns 401 despite correct credentials
@@ -9,7 +11,7 @@ Quick-reference troubleshooting for issues that cropped up during the v1.0.4 DX 
 **Cause:** The browser is sending a stale `Authorization: Bearer ...` header from a prior session. The desk frontend seeds its in-memory access token from `localStorage` at module load; if the server's session/refresh-token store is reset (server restart, container re-deploy, token-rotation), the stale access token gets attached to the login POST itself, and the auth middleware rejects it.
 
 **Fix (v1.0.4.1):**
-- Backend: `authMiddleware` now skips auth for public auth endpoints (`login`, `refresh`, `sso/*`, `saml/*`). Logout remains authenticated. See `pkg/api/middleware.go::isPublicAuthPath`.
+- Backend: `authMiddleware` now skips auth for public auth endpoints (`login`, `refresh`, `sso/authorize`, `sso/callback`, `saml/metadata`, `saml/acs`). Logout remains authenticated. See `pkg/api/middleware.go::isPublicAuthPath`.
 - Frontend: `AuthProvider.restore()` now calls `setAccessToken(null)` when no refresh token is present, clearing the orphan on the first mount.
 
 **Workaround (if unpatched):** Open DevTools → Application → Local Storage, delete `moca_access_token` and `moca_refresh_token`, reload.

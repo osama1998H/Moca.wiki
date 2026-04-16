@@ -135,3 +135,5 @@ This performs a rolling restart: drains connections from each process, updates t
 | TLS certificate failed | Domain not pointing to server IP | Verify DNS A record; check `moca deploy status` for ACME errors |
 | Service won't start | Missing env variable or config error | `journalctl -u moca-server -n 50`; check `moca.yaml` |
 | DB connection refused | PostgreSQL not listening or wrong credentials | `pg_isready -h localhost`; verify `moca.yaml` database section |
+
+**See also:** [Common startup issues](Common-startup-issues) — quick-reference for auth, scaffold, and background-job issues seen during the v1.0.4 DX test session.

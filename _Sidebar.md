@@ -53,6 +53,9 @@
 - [Monitoring](Operations-Monitoring)
 - [Security](Operations-Security)
 
+**Troubleshooting**
+- [Common startup issues](Common-startup-issues)
+
 **Performance**
 - [Benchmarking Guide](Performance-Benchmarking-Guide)
 
