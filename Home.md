@@ -54,3 +54,4 @@ Moca is a spiritual successor to the [Frappe](https://frappeframework.com/) fram
 - [Code Conventions](Contributing-Code-Conventions)
 - [Testing Guide](Contributing-Testing-Guide)
 - [CI/CD Pipeline](Contributing-CI-CD-Pipeline)
+- [Skylos Audit](Contributing-Skylos-Audit)
