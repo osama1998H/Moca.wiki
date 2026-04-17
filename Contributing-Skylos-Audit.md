@@ -55,9 +55,30 @@ make audit-desk-baseline      # Re-snapshot desk/
 
 Commit the updated `baseline.json` as part of the same PR. For `desk/`, the commit lives in the submodule repo — push it first, then bump the submodule pointer in the parent.
 
-## Phase 2: CI gate (planned)
+## CI gate
 
-The current setup is **local advisory only**. The plan is to add a `skylos` job to `.github/workflows/ci.yml` after 2–4 weeks of local use, starting as `continue-on-error: true` and promoting to a required check once the false-positive rate is understood. Gate policy (threshold, baseline-update workflow, false-positive dismissal) will be documented here when the job lands.
+A `Skylos Audit (advisory)` job runs on every push and PR as part of `.github/workflows/ci.yml`. The job installs Skylos (pinned to the same version the repo was tested against) and runs the same `make audit-go` and `make audit-desk` targets contributors use locally.
+
+### Current posture: advisory
+
+The job carries `continue-on-error: true`, so Skylos findings **cannot block a PR today**. The red/green status is still visible on the PR — treat it as a signal, not a gate — but merges proceed either way. This lets us curate baselines and understand the false-positive rate without gumming up velocity.
+
+### Promotion to a required check
+
+Remove `continue-on-error: true` in `.github/workflows/ci.yml` once:
+
+1. The job has been green on `main` for **one full week** (no manual dismissals).
+2. The two baselines (`.skylos/baseline.json` and `desk/.skylos/baseline.json`) reflect debt the team is willing to accept.
+3. Branch protection is updated to mark `Skylos Audit (advisory)` (rename the job to drop the suffix on the same commit) as a required status check.
+
+### What the gate blocks once it's promoted
+
+- **New dead-code findings** (i.e., anything not in the committed baseline).
+- **Any security/secret/SCA/quality finding** the `-a` pass surfaces — Skylos does not baseline these, so every new one is a regression by definition. Tune noise with `--severity high` in the Makefile targets if medium/low findings prove noisy.
+
+### Pinning
+
+CI pins `skylos==4.3.2` to match the version used to generate the committed baselines. Bumping requires regenerating both baselines in the same PR; mismatched baseline/tool versions can produce spurious diffs.
 
 ## Suppressing false positives
 
